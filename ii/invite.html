@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WYTU IT Fresher Welcome</title>
+  <style>
+    body {
+      font-family: 'Consolas', 'Courier New', monospace;
+      background: radial-gradient(circle at top, #0f2027, #000);
+      color: #00ffcc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    /* Matrix + code rain overlay */
+    body::before {
+      content: "01001001 01010100 01000001";
+      position: absolute;
+      inset: 0;
+      font-size: 12px;
+      color: rgba(0,255,204,0.08);
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0,255,204,0.1),
+        rgba(0,255,204,0.1) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      animation: scan 6s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scan {
+      from { background-position-y: 0; }
+      to { background-position-y: 100%; }
+    }
+
+    .card {
+      position: relative;
+      background: rgba(0,0,0,0.8);
+      padding: 34px;
+      border-radius: 14px;
+      width: 440px;
+      box-shadow: 0 0 35px rgba(0,255,204,0.35);
+      border: 1px solid rgba(0,255,204,0.4);
+      animation: boot 1.2s ease;
+    }
+
+    @keyframes boot {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #00ffcc;
+      text-shadow: 0 0 12px rgba(0,255,204,0.9);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #00ffcc;
+      background: #020c0f;
+      color: #00ffcc;
+      font-size: 15px;
+    }
+
+    input::placeholder { color: #00bfa6; }
+
+    input:focus {
+      outline: none;
+      box-shadow: 0 0 14px rgba(0,255,204,1);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(90deg, #00ffcc, #00ffaa);
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 15px;
+      color: #001;
+      font-weight: bold;
+      letter-spacing: 1px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 25px rgba(0,255,204,1);
+    }
+
+    .letter { display: none; }
+
+    .typing {
+      white-space: pre-line;
+      line-height: 1.8;
+      margin-top: 10px;
+      color: #7fffd4;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      background: #00ffcc;
+      margin-left: 4px;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* fake terminal header */
+    .card::before {
+      content: "● ● ●   WYTU_IT_TERMINAL";
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-size: 12px;
+      color: rgba(0,255,204,0.7);
+    }
+  
+    /* Binary rain canvas */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+
+  <!-- Login -->
+  <div class="card" id="loginBox">
+    <h2>Please Login</h2>
+    <input type="text" id="name" placeholder="Enter Name" />
+    <input type="text" id="roll" placeholder="Enter Roll Number" />
+    <button onclick="showLetter()">ACCESS</button>
+  </div>
+
+  <!-- Letter -->
+  <div class="card letter" id="letterBox">
+    <h2>System Message</h2>
+    <div class="typing" id="typingText"></div><span class="cursor"></span>
+  </div>
+
+  <script>
+    function showLetter() {
+      const name = document.getElementById('name').value.trim();
+      const roll = document.getElementById('roll').value.trim();
+
+      if (!name || !roll) {
+        alert('Name and Roll Number required');
+        return;
+      }
+
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('letterBox').style.display = 'block';
+
+      const message = `Dear ${name},\n\n` +
+        `Welcome to the WYTU IT family.\n\n` +
+        `You are officially invited to the IT Fresher Welcome Event.\n\n` +
+        `Event Details:\n` +
+        `- Date  : 22 December 2025 (Monday)\n` +
+        `- Time  : 10:00 AM\n` +
+        `- Venue : WYTU Campus\n\n` +
+        `This event will help you connect with seniors, explore IT activities, ` +
+        `and start your journey in technology with confidence.\n\n` +
+        `See you soon, future IT engineer.\n\n` +
+        `-- Senior IT Students, WYTU`;
+
+      typeEffect(message);
+    }
+
+    function typeEffect(text) {
+      const box = document.getElementById('typingText');
+      let i = 0;
+      box.innerHTML = '';
+
+      const timer = setInterval(() => {
+        box.innerHTML += text.charAt(i);
+        i++;
+        if (i >= text.length) clearInterval(timer);
+      }, 35);
+    }
+  
+    /* Binary 0/1 rain effect */
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const chars = '01';
+    const fontSize = 14;
+    let columns = Math.floor(canvas.width / fontSize);
+    let drops = Array(columns).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#00ffcc';
+      ctx.font = fontSize + 'px Consolas';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(drawMatrix, 50);
+  </script>
+
+</body>
+</html>
